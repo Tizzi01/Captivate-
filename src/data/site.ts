@@ -176,9 +176,11 @@ export const TWITTER_URL: string | null = "https://x.com/tizzi_k";
  *  more is behind something the visitor chooses to open. */
 export const bio: Paragraph[] = [
   [
+    /* Toronto taken out on purpose. To put it back, the original line was:
+         "Go by Tizzi online. I'm 17, living in Toronto. Running " */
     {
       kind: "text",
-      value: "Go by Tizzi online. I'm 17, living in Toronto. Running ",
+      value: "Go by Tizzi online. I'm 17, running ",
     },
     /* Crantwiz stays a link. Since the Network section came off the homepage
        this is the only way into /network from here. */
@@ -189,6 +191,20 @@ export const bio: Paragraph[] = [
       newTab: true,
     },
     { kind: "text", value: ", a small network of YouTube channels." },
+  ],
+  /* The app line, linked to the landing page of the thing being built. */
+  [
+    {
+      kind: "text",
+      value: "Currently trying my hand at mobile and web ",
+    },
+    {
+      kind: "link",
+      value: "app development",
+      href: "https://swivofpv.pages.dev/",
+      newTab: true,
+    },
+    { kind: "text", value: "." },
   ],
   [
     {
