@@ -81,7 +81,7 @@ export function VideoPlayer({
             loading="lazy"
           />
           <span className="absolute inset-0 grid place-items-center bg-black/15 transition-colors duration-300 group-hover:bg-black/25">
-            <span className="grid size-12 place-items-center rounded-full bg-bg/85 text-ink backdrop-blur-sm transition-transform duration-300 ease-out group-hover:scale-105">
+            <span className="grid size-12 place-items-center rounded-full bg-bg/90 text-ink transition-transform duration-300 ease-out group-hover:scale-105">
               <svg
                 viewBox="0 0 24 24"
                 fill="currentColor"

@@ -392,19 +392,23 @@ export type EditedVideo = {
  *  the same one as /crantwiz. */
 export const EDITING_SHOWS_NETWORK = true;
 
-/** Client messages, best first. Screenshots in public/editing/testimonials,
- *  at the size they were taken so the text stays sharp. */
+/** Client messages, best first. Screenshots in public/editing/testimonials.
+ *
+ *  They were taken at different zoom levels, so each has its own `scale`,
+ *  measured so the Discord text comes out the same size in all of them (about
+ *  16px for a line with descenders). The order also packs them into tidy rows
+ *  on a wide screen: Fabio, Ned, then pairs, then the last three together. */
 export const testimonials = [
-  { src: "/editing/testimonials/fabio.png", width: 1280, height: 344, alt: "fabio468: Wow dude this is insanely well paced. And you delivered in like 6 hrs. Nahhhh you're flexing on me. Insanely well done" },
-  { src: "/editing/testimonials/ned-murray.png", width: 1280, height: 118, alt: "Ned Murray: You want to do another one after this? My other staff member is a lemon and I would rather pay you twice" },
-  { src: "/editing/testimonials/machine.png", width: 504, height: 168, alt: "Bro you are a machine!!! I've just checked the sheet!!!" },
-  { src: "/editing/testimonials/ash.png", width: 779, height: 308, alt: "Ash: let me check it out now. dude this is so good" },
-  { src: "/editing/testimonials/wamp.png", width: 864, height: 178, alt: "wamp: MY MAN THIS VIDEO IS AMAZING" },
-  { src: "/editing/testimonials/kirill.png", width: 1254, height: 165, alt: "Kirill: Fully reviewed, great broll choice" },
-  { src: "/editing/testimonials/chica.png", width: 966, height: 323, alt: "chica: send paypal" },
-  { src: "/editing/testimonials/randy.png", width: 565, height: 167, alt: "randy: This my friend is a banger. Great work" },
-  { src: "/editing/testimonials/loots.png", width: 583, height: 125, alt: "Loots: You rock!" },
-  { src: "/editing/testimonials/zesh.png", width: 604, height: 170, alt: "Zesh: Yoo @Tizzi Looks sick" },
+  { src: "/editing/testimonials/fabio.png", width: 1280, height: 344, scale: 0.73, alt: "fabio468: Wow dude this is insanely well paced. And you delivered in like 6 hrs. Nahhhh you’re flexing on me. Insanely well done" },
+  { src: "/editing/testimonials/ned-murray.png", width: 1280, height: 118, scale: 0.73, alt: "Ned Murray: You want to do another one after this? My other staff member is a lemon and I would rather pay you twice" },
+  { src: "/editing/testimonials/machine.png", width: 504, height: 168, scale: 0.76, alt: "Bro you are a machine!!! I’ve just checked the sheet!!!" },
+  { src: "/editing/testimonials/ash.png", width: 779, height: 308, scale: 0.55, alt: "Ash: let me check it out now. dude this is so good" },
+  { src: "/editing/testimonials/wamp.png", width: 864, height: 178, scale: 0.47, alt: "wamp: MY MAN THIS VIDEO IS AMAZING" },
+  { src: "/editing/testimonials/chica.png", width: 966, height: 323, scale: 0.485, alt: "chica: send paypal" },
+  { src: "/editing/testimonials/kirill.png", width: 1254, height: 165, scale: 0.55, alt: "Kirill: Fully reviewed, great broll choice" },
+  { src: "/editing/testimonials/randy.png", width: 565, height: 167, scale: 0.53, alt: "randy: This my friend is a banger. Great work" },
+  { src: "/editing/testimonials/loots.png", width: 583, height: 125, scale: 0.53, alt: "Loots: You rock!" },
+  { src: "/editing/testimonials/zesh.png", width: 604, height: 170, scale: 0.53, alt: "Zesh: Yoo @Tizzi Looks sick" },
 ];
 
 export const editingClients: EditingClient[] = [
@@ -490,7 +494,8 @@ export const editingClients: EditingClient[] = [
   },
 ];
 
-/** Exactly the Google Site order, which is deliberate: the top one, two new
+/** Exactly the Google Site order, which is deliberate: the first one sits
+ * beside the heading, then in pairs: two new
  * Roblox edits (no counts, new channel), four anime videos that did well
  * (counts shown), an anime and a Roblox edit that did not (no counts, the
  * edit is still good), then the Loot Llama Shorts. */
@@ -500,6 +505,7 @@ export const editedVideos: EditedVideo[] = [
     title: "By FAR, The Most Philosophical Anime",
     channel: "Star Anime",
     views: 276_770,
+    showViews: true,
     network: true,
   },
   {
