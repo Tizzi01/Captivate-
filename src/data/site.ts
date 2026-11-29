@@ -325,7 +325,8 @@ export const otherStuff: Paragraph[] = [
 export const links: OutboundLink[] = [
   {
     label: "Editing portfolio",
-    href: "https://sites.google.com/view/tizzi-portfolio/home",
+    /* Was the Google Site, https://sites.google.com/view/tizzi-portfolio/home */
+    href: "/editing",
     note: "This is really outdated. But I post my latest work on",
     noteLink: { label: "Twitter/X", href: TWITTER_URL },
   },
@@ -361,7 +362,8 @@ export const EDITING_CONTACT = "Let's work together :)";
  *  visitor who has not unlocked it. */
 export type EditingClient = {
   name: string;
-  href: string;
+  /** Left out when the channel is gone, so nothing links to a dead page. */
+  href?: string;
   channelId?: string;
   subscribers: string;
   /** Profile picture from the Google Site. */
@@ -449,20 +451,20 @@ export const editingClients: EditingClient[] = [
     channelId: "UC366hEEKJlXs6T-90SOFvug",
     subscribers: "36.5K",
   },
-  /* Crylo, Jac and ImDrew have no live count: the YouTube API could not find
-     them by the handles the Google Site used, so their figures are the ones
-     typed there. */
+  /* Crylo and ImDrew took their channels down, so they keep the figures typed
+     on the Google Site and have no link. */
   {
+    /* Channel taken down, so no link. */
     name: "Crylo",
     avatar: "/editing/clients/crylo.png",
-    href: "https://www.youtube.com/@cryloblox",
     subscribers: "10K",
   },
   {
     name: "Jac",
     avatar: "/editing/clients/jac.png",
-    href: "https://www.youtube.com/@JacccPlays",
-    subscribers: "56K",
+    href: "https://www.youtube.com/@JacccBlox",
+    channelId: "UCjExxl8VXy0MdmCtNYaz7UA",
+    subscribers: "107K",
     note: "main",
   },
   {
@@ -473,10 +475,9 @@ export const editingClients: EditingClient[] = [
     subscribers: "81K",
   },
   {
-    /* The Google Site linked this one to Crylo's channel by mistake. */
+    /* Channel taken down, so no link. */
     name: "ImDrew",
     avatar: "/editing/clients/imdrew.png",
-    href: "https://www.youtube.com/results?search_query=ImDrew",
     subscribers: "33K",
   },
   {

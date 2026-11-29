@@ -22,12 +22,12 @@ import { youtubeId } from "@/lib/youtube-id";
 import { isUnlocked } from "@/lib/unlock";
 
 /* The editing portfolio, moved off Google Sites. It borrows the look of the
- * homepage (same column, type and spacing) but stands on its own: nothing on
- * the main site links here or is changed by it.
+ * homepage (type, colours, spacing) but runs wider: just wide enough for two
+ * videos side by side, the same grid the Google Site used.
  *
- * The Crantwiz channels are dropped HERE, on the server, unless they are
- * switched on or unlocked, for the same reason as on /crantwiz: a name hidden
- * with CSS would still be sitting in the page source. */
+ * Any Crantwiz channel switched off in EDITING_SHOWS_NETWORK is dropped HERE,
+ * on the server, for the same reason as on /crantwiz: a name hidden with CSS
+ * would still be sitting in the page source. */
 
 export const metadata: Metadata = {
   title: "Video Editing Portfolio",
@@ -36,6 +36,11 @@ export const metadata: Metadata = {
 
 /* Rebuilt with fresh counts on the same interval as the channel stats. */
 export const revalidate = 300;
+
+/* Every testimonial is drawn at this fraction of its screenshot size. One
+ * shared scale means the Discord text comes out the same size in all of them,
+ * which is what makes a wall of screenshots read as one thing. */
+const SHOT_SCALE = 0.7;
 
 export default async function EditingPage() {
   const showNetwork = EDITING_SHOWS_NETWORK || (await isUnlocked("network"));
@@ -58,8 +63,8 @@ export default async function EditingPage() {
   const shorts = videos.filter((v) => v.short);
 
   return (
-    <main className="mx-auto w-full max-w-[var(--measure)] px-6 pb-24 pt-20 sm:pt-28">
-      <header>
+    <main className="mx-auto w-full max-w-[60rem] px-6 pb-24 pt-20 sm:pt-28">
+      <header className="max-w-[var(--measure)]">
         <FadeIn y={8}>
           <h1 className="text-ink">Video Editing Portfolio</h1>
         </FadeIn>
@@ -71,17 +76,23 @@ export default async function EditingPage() {
             ))}
           </div>
         </FadeIn>
+
+        <FadeIn delay={0.12}>
+          <div className="mt-6 pl-5 sm:pl-7">
+            <ContactButton />
+          </div>
+        </FadeIn>
       </header>
 
-      <section className="mt-12 pl-5 sm:pl-7">
-        <FadeIn delay={0.14}>
+      <section className="mt-16">
+        <FadeIn delay={0.16}>
           <h2 className="text-ink">Some of the people I&apos;ve worked with</h2>
         </FadeIn>
 
-        <FadeIn delay={0.18}>
-          <ul className="mt-4 grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
+        <FadeIn delay={0.2}>
+          <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {clients.map((client) => (
-              <ClientRow
+              <ClientCard
                 key={client.name}
                 client={client}
                 live={
@@ -95,14 +106,14 @@ export default async function EditingPage() {
         </FadeIn>
       </section>
 
-      <section className="mt-16 pl-5 sm:pl-7">
-        <FadeIn delay={0.22}>
+      <section className="mt-20">
+        <FadeIn delay={0.24}>
           <h2 className="text-ink">Some of the videos I&apos;ve edited</h2>
         </FadeIn>
 
-        <div className="mt-6 space-y-12">
+        <div className="mt-6 grid gap-x-6 gap-y-10 sm:grid-cols-2">
           {long.map((video, index) => (
-            <FadeIn key={video.youtubeUrl} delay={0.26 + index * 0.05}>
+            <FadeIn key={video.youtubeUrl} delay={0.28 + (index % 2) * 0.05}>
               <VideoEntry video={video} views={viewsOf(video)} />
             </FadeIn>
           ))}
@@ -111,7 +122,7 @@ export default async function EditingPage() {
         {shorts.length > 0 && (
           <FadeIn delay={0.3}>
             <h3 className="mt-16 text-ink">Shorts for Loot Llama</h3>
-            <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8">
+            <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3">
               {shorts.map((video) => (
                 <VideoEntry
                   key={video.youtubeUrl}
@@ -135,96 +146,115 @@ export default async function EditingPage() {
         )}
       </section>
 
-      <section className="mt-16">
+      <section className="mt-20">
         <FadeIn delay={0.3}>
-          <h2 className="pl-5 text-ink sm:pl-7">What clients have said</h2>
+          <h2 className="text-ink">What clients have said</h2>
         </FadeIn>
 
-        {/* Wider than the text column on purpose. These are screenshots of
-            text, and squeezed into the column the wide ones drop to half size
-            and stop being readable. Each still opens full size on click. */}
-        <div className="relative left-1/2 mt-6 w-[min(60rem,100vw-3rem)] -translate-x-1/2 space-y-4">
+        {/* Packed into rows rather than stacked one per line, so the page does
+            not turn into a long scroll. Each opens full size on click. */}
+        <div className="mt-6 flex flex-wrap items-start gap-3">
           {testimonials.map((shot) => (
-            <FadeIn key={shot.src} delay={0.3}>
-              <a
-                href={shot.src}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="block overflow-hidden rounded-xl border border-line"
-                style={{ maxWidth: shot.width }}
-              >
-                <Image
-                  src={shot.src}
-                  width={shot.width}
-                  height={shot.height}
-                  alt={shot.alt}
-                  quality={100}
-                  sizes="(max-width: 1024px) 100vw, 960px"
-                  className="h-auto w-full"
-                />
-              </a>
-            </FadeIn>
+            <a
+              key={shot.src}
+              href={shot.src}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="block max-w-full overflow-hidden rounded-xl border border-line"
+              style={{ width: Math.round(shot.width * SHOT_SCALE) }}
+            >
+              <Image
+                src={shot.src}
+                width={shot.width}
+                height={shot.height}
+                alt={shot.alt}
+                quality={100}
+                sizes={`${Math.round(shot.width * SHOT_SCALE)}px`}
+                className="h-auto w-full"
+              />
+            </a>
           ))}
         </div>
       </section>
 
       <FadeIn delay={0.3}>
-        <footer className="mt-20 text-muted">
-          <p className="text-ink">{EDITING_CONTACT}</p>
-          <p className="mt-2">
-            Discord:{" "}
-            <a
-              href={DISCORD_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-accent underline underline-offset-4"
-            >
-              @tizzi.k
-            </a>
-          </p>
+        <footer className="mt-24 flex flex-col items-start gap-4">
+          <p className="text-xl text-ink">{EDITING_CONTACT}</p>
+          <ContactButton />
         </footer>
       </FadeIn>
     </main>
   );
 }
 
-function ClientRow({
+function ContactButton() {
+  return (
+    <a
+      href={DISCORD_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-5 py-2.5 text-ink transition-colors duration-200 hover:border-ink/25 hover:text-accent"
+    >
+      Let&apos;s work together
+      <span className="text-muted">·</span>
+      <span>Discord @tizzi.k</span>
+    </a>
+  );
+}
+
+function ClientCard({
   client,
   live,
 }: {
   client: EditingClient;
   live: number | undefined;
 }) {
-  return (
-    <li className="flex items-center justify-between gap-4 border-b border-line pb-3">
-      <a
-        href={client.href}
-        target="_blank"
-        rel="noreferrer noopener"
-        className="flex min-w-0 items-center gap-3 text-ink transition-colors duration-200 hover:text-accent"
-      >
-        {client.avatar ? (
-          <Image
-            src={client.avatar}
-            width={56}
-            height={56}
-            alt=""
-            className="size-7 shrink-0 rounded-full object-cover"
-          />
-        ) : (
-          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-surface text-xs text-muted">
-            {client.name[0]}
-          </span>
-        )}
-        <span className="truncate">{client.name}</span>
-      </a>
-      <span
-        className="shrink-0 text-sm text-muted"
-        title={live ? `${exact(live)} subscribers` : undefined}
-      >
-        {live ? compact(live) : client.subscribers} subs
-        {client.note && ` (${client.note})`}
+  const body = (
+    <>
+      {client.avatar ? (
+        <Image
+          src={client.avatar}
+          width={80}
+          height={80}
+          alt=""
+          className="size-10 shrink-0 rounded-full object-cover"
+        />
+      ) : (
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-bg text-sm text-muted">
+          {client.name[0]}
+        </span>
+      )}
+      <span className="min-w-0">
+        <span className="block truncate text-ink">{client.name}</span>
+        <span
+          className="block text-sm text-muted"
+          title={live ? `${exact(live)} subscribers` : undefined}
+        >
+          {live ? compact(live) : client.subscribers} subs
+          {client.note && ` (${client.note})`}
+        </span>
       </span>
+    </>
+  );
+  const card =
+    "flex items-center gap-3 rounded-xl border border-line bg-surface p-3";
+
+  return (
+    <li>
+      {/* Opens in a new tab, so a visitor who checks a channel still has this
+          page open behind it. */}
+      {client.href ? (
+        <a
+          href={client.href}
+          target="_blank"
+          rel="noreferrer noopener"
+          className={`${card} transition-colors duration-200 hover:border-ink/25`}
+        >
+          {body}
+        </a>
+      ) : (
+        <div className={card}>{body}</div>
+      )}
     </li>
   );
 }
@@ -238,17 +268,20 @@ function VideoEntry({ video, views }: { video: EditedVideo; views: number }) {
         vertical={video.short}
       />
       <div className="space-y-1">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h3 className={video.short ? "text-sm text-ink" : "text-ink"}>
-            {video.title}
-          </h3>
+        <h3 className={video.short ? "text-sm text-ink" : "text-ink"}>
+          {video.title}
+        </h3>
+        <p className="text-sm text-muted">
+          {video.channel}
           {video.showViews && (
-            <span className="shrink-0 text-sm text-muted" title={exact(views)}>
-              {compact(views)} views
-            </span>
+            <>
+              {" · "}
+              <span className="font-medium text-accent" title={exact(views)}>
+                {compact(views)}+ views
+              </span>
+            </>
           )}
-        </div>
-        <p className="text-sm text-muted">{video.channel}</p>
+        </p>
       </div>
     </article>
   );
