@@ -52,9 +52,12 @@ export const THEME_SCRIPT = `
 (function () {
   try {
     var stored = localStorage.getItem("${STORAGE_KEY}");
+    /* /editing opens dark unless the visitor has chosen otherwise. Everywhere
+       else follows the OS until they do. */
     var dark = stored
       ? stored === "dark"
-      : window.matchMedia("(prefers-color-scheme: dark)").matches;
+      : location.pathname.indexOf("/editing") === 0 ||
+        window.matchMedia("(prefers-color-scheme: dark)").matches;
     document.documentElement.classList.toggle("dark", dark);
   } catch (e) {}
 })();

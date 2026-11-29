@@ -18,7 +18,7 @@ import {
   type EditedVideo,
   type EditingClient,
 } from "@/data/site";
-import { compact, exact } from "@/lib/format";
+import { exact } from "@/lib/format";
 import { getSubscriberCounts, getVideoViews } from "@/lib/youtube";
 import { youtubeId } from "@/lib/youtube-id";
 import { isUnlocked } from "@/lib/unlock";
@@ -38,6 +38,14 @@ export const metadata: Metadata = {
 
 /* Rebuilt with fresh counts on the same interval as the channel stats. */
 export const revalidate = 300;
+
+/** 1298058 -> "1.2M", 818561 -> "818K". Always rounded DOWN: these are shown
+ *  as "1.2M+ views", and rounding up would claim views that do not exist. */
+function floorCompact(n: number): string {
+  if (n < 1000) return String(n);
+  if (n < 1_000_000) return `${Math.floor(n / 1000)}K`;
+  return `${(Math.floor(n / 100_000) / 10).toString()}M`;
+}
 
 export default async function EditingPage() {
   const showNetwork = EDITING_SHOWS_NETWORK || (await isUnlocked("network"));
@@ -265,7 +273,7 @@ function ClientCard({
           className="mt-0.5 block text-sm text-muted"
           title={live ? `${exact(live)} subscribers` : undefined}
         >
-          {live ? compact(live) : client.subscribers} subs
+          {live ? floorCompact(live) : client.subscribers} subs
           {client.note && ` (${client.note})`}
         </span>
       </span>
@@ -338,7 +346,7 @@ function VideoEntry({ video, views }: { video: EditedVideo; views: number }) {
             <>
               {" · "}
               <span className="font-medium text-accent" title={exact(views)}>
-                {compact(views)}+ views
+                {floorCompact(views)}+ views
               </span>
             </>
           )}
