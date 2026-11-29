@@ -275,5 +275,71 @@ export async function getChannelStats(
   );
 }
 
+/** Live view counts for up to 50 videos, keyed by video id. One request, 1
+ *  quota unit. Never throws: on any trouble the map is empty and the caller
+ *  keeps its recorded figures. */
+export async function getVideoViews(
+  ids: string[],
+): Promise<Map<string, number>> {
+  const counts = new Map<string, number>();
+  const key = process.env.YOUTUBE_API_KEY;
+  if (!key || ids.length === 0) return counts;
+
+  try {
+    const url = new URL(VIDEOS);
+    url.searchParams.set("part", "statistics");
+    url.searchParams.set("id", ids.slice(0, 50).join(","));
+    url.searchParams.set("key", key);
+
+    const response = await fetch(url, {
+      next: { revalidate: STATS_REVALIDATE_SECONDS },
+    });
+    if (!response.ok) return counts;
+
+    const page = (await response.json()) as {
+      items?: { id: string; statistics?: { viewCount?: string } }[];
+    };
+    for (const video of page.items ?? []) {
+      const views = toInt(video.statistics?.viewCount);
+      if (views > 0) counts.set(video.id, views);
+    }
+  } catch {
+    /* Recorded figures it is. */
+  }
+  return counts;
+}
+
+/** Live subscriber counts for up to 50 channels, keyed by channel id. Hidden
+ *  counts are left out. Same contract as getVideoViews. */
+export async function getSubscriberCounts(
+  ids: string[],
+): Promise<Map<string, number>> {
+  const counts = new Map<string, number>();
+  const key = process.env.YOUTUBE_API_KEY;
+  if (!key || ids.length === 0) return counts;
+
+  try {
+    const url = new URL(ENDPOINT);
+    url.searchParams.set("part", "statistics");
+    url.searchParams.set("id", ids.slice(0, 50).join(","));
+    url.searchParams.set("key", key);
+
+    const response = await fetch(url, {
+      next: { revalidate: STATS_REVALIDATE_SECONDS },
+    });
+    if (!response.ok) return counts;
+
+    const page = (await response.json()) as { items?: ApiItem[] };
+    for (const item of page.items ?? []) {
+      if (item.statistics?.hiddenSubscriberCount) continue;
+      const subscribers = toInt(item.statistics?.subscriberCount);
+      if (subscribers > 0) counts.set(item.id, subscribers);
+    }
+  } catch {
+    /* Recorded figures it is. */
+  }
+  return counts;
+}
+
 /* Formatting helpers live in src/lib/format.ts so that client
  * components can use them without pulling in this server-only module. */

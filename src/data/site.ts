@@ -341,6 +341,257 @@ export const links: OutboundLink[] = [
   },
 ];
 
+/* --------------------------------------------------------------- editing -- */
+
+/** Shown under the heading on /editing. Copied from the old Google Site. */
+export const EDITING_LINES = [
+  "Story > Effects",
+  "Always on schedule",
+  "Just send the footage, I'll handle the editing without needing constant input.",
+];
+
+export const EDITING_CONTACT = "Let's work together :)";
+
+/** A channel edited for. `subscribers` is the figure from the old Google Site,
+ *  used whenever there is no live count. With a `channelId` the live
+ *  subscriber count from YouTube replaces it.
+ *
+ *  `network: true` marks a Crantwiz channel. Those stay behind the network
+ *  password here too, the same as on /crantwiz, so they are never sent to a
+ *  visitor who has not unlocked it. */
+export type EditingClient = {
+  name: string;
+  href: string;
+  channelId?: string;
+  subscribers: string;
+  /** Profile picture from the Google Site. */
+  avatar?: string;
+  /** Aside after the count, e.g. "main". */
+  note?: string;
+  network?: boolean;
+};
+
+/** One edited video. `views` is the fallback figure; the live count from
+ *  YouTube replaces it. The count is only shown with `showViews`, the same
+ *  videos the Google Site labelled: the rest are there for the edit, not the
+ *  numbers. */
+export type EditedVideo = {
+  youtubeUrl: string;
+  title: string;
+  channel: string;
+  views: number;
+  showViews?: boolean;
+  short?: boolean;
+  network?: boolean;
+};
+
+/** Flip to true to show the Crantwiz channels (Star Anime, Forge) and their
+ *  videos to everyone on /editing. While false they need the network password,
+ *  the same one as /crantwiz. */
+export const EDITING_SHOWS_NETWORK = true;
+
+/** Client messages, best first. Screenshots in public/editing/testimonials,
+ *  at the size they were taken so the text stays sharp. */
+export const testimonials = [
+  { src: "/editing/testimonials/fabio.png", width: 1280, height: 344, alt: "fabio468: Wow dude this is insanely well paced. And you delivered in like 6 hrs. Nahhhh you're flexing on me. Insanely well done" },
+  { src: "/editing/testimonials/ned-murray.png", width: 1280, height: 118, alt: "Ned Murray: You want to do another one after this? My other staff member is a lemon and I would rather pay you twice" },
+  { src: "/editing/testimonials/machine.png", width: 504, height: 168, alt: "Bro you are a machine!!! I've just checked the sheet!!!" },
+  { src: "/editing/testimonials/ash.png", width: 779, height: 308, alt: "Ash: let me check it out now. dude this is so good" },
+  { src: "/editing/testimonials/wamp.png", width: 864, height: 178, alt: "wamp: MY MAN THIS VIDEO IS AMAZING" },
+  { src: "/editing/testimonials/kirill.png", width: 1254, height: 165, alt: "Kirill: Fully reviewed, great broll choice" },
+  { src: "/editing/testimonials/chica.png", width: 966, height: 323, alt: "chica: send paypal" },
+  { src: "/editing/testimonials/randy.png", width: 565, height: 167, alt: "randy: This my friend is a banger. Great work" },
+  { src: "/editing/testimonials/loots.png", width: 583, height: 125, alt: "Loots: You rock!" },
+  { src: "/editing/testimonials/zesh.png", width: 604, height: 170, alt: "Zesh: Yoo @Tizzi Looks sick" },
+];
+
+export const editingClients: EditingClient[] = [
+  {
+    name: "Loot Llama",
+    avatar: "/editing/clients/loot-llama.png",
+    href: "https://www.youtube.com/@lootsyt",
+    channelId: "UC2JX99xHXPSk4JD1-Exg_pA",
+    subscribers: "620K",
+  },
+  {
+    name: "Chica",
+    avatar: "/editing/clients/chica.png",
+    href: "https://www.youtube.com/@chicalive",
+    channelId: "UCKfFviyQkZMTOIJpxfbESUg",
+    subscribers: "2.1M",
+  },
+  {
+    name: "Cheevz",
+    avatar: "/editing/clients/cheevz.png",
+    href: "https://www.youtube.com/@CheevzYT",
+    channelId: "UCpiiKb64lXnb_eDC1GJixww",
+    subscribers: "334K",
+  },
+  {
+    name: "JarAnime",
+    avatar: "/editing/clients/jaranime.png",
+    href: "https://www.youtube.com/@jaranime0",
+    channelId: "UCt-P4Z2jWlxAlOLOURgM6gA",
+    subscribers: "100K",
+  },
+  {
+    name: "Forge",
+    avatar: "/editing/clients/forge.png",
+    href: "https://www.youtube.com/channel/UCru3lHd7hvDsOePEIKeK9Vw",
+    channelId: "UCru3lHd7hvDsOePEIKeK9Vw",
+    subscribers: "3.4K",
+    network: true,
+  },
+  {
+    name: "Specular",
+    avatar: "/editing/clients/specular.png",
+    href: "https://www.youtube.com/@SpecularNove",
+    channelId: "UC366hEEKJlXs6T-90SOFvug",
+    subscribers: "36.5K",
+  },
+  /* Crylo, Jac and ImDrew have no live count: the YouTube API could not find
+     them by the handles the Google Site used, so their figures are the ones
+     typed there. */
+  {
+    name: "Crylo",
+    avatar: "/editing/clients/crylo.png",
+    href: "https://www.youtube.com/@cryloblox",
+    subscribers: "10K",
+  },
+  {
+    name: "Jac",
+    avatar: "/editing/clients/jac.png",
+    href: "https://www.youtube.com/@JacccPlays",
+    subscribers: "56K",
+    note: "main",
+  },
+  {
+    name: "Lockin Junior",
+    avatar: "/editing/clients/lockin-junior.png",
+    href: "https://www.youtube.com/@lockinjunior",
+    channelId: "UCxjnPUhT7rAjZv2yfQjduFw",
+    subscribers: "81K",
+  },
+  {
+    /* The Google Site linked this one to Crylo's channel by mistake. */
+    name: "ImDrew",
+    avatar: "/editing/clients/imdrew.png",
+    href: "https://www.youtube.com/results?search_query=ImDrew",
+    subscribers: "33K",
+  },
+  {
+    name: "Star Anime",
+    avatar: "/editing/clients/star-anime.png",
+    href: "https://www.youtube.com/@StarAnime0",
+    channelId: "UCW-RsP9NXc_4pWZqucRnPAA",
+    subscribers: "11K",
+    network: true,
+  },
+];
+
+/** Exactly the Google Site order, which is deliberate: the top one, two new
+ * Roblox edits (no counts, new channel), four anime videos that did well
+ * (counts shown), an anime and a Roblox edit that did not (no counts, the
+ * edit is still good), then the Loot Llama Shorts. */
+export const editedVideos: EditedVideo[] = [
+  {
+    youtubeUrl: "https://youtu.be/o1ZXU-JnJtA",
+    title: "By FAR, The Most Philosophical Anime",
+    channel: "Star Anime",
+    views: 276_770,
+    network: true,
+  },
+  {
+    youtubeUrl: "https://youtu.be/GIHdrUV4-Dc",
+    title: "I Built The SAFEST Base in 99 Nights In The Forest With ZERO Robux!",
+    channel: "Forge",
+    views: 1_533,
+    network: true,
+  },
+  {
+    youtubeUrl: "https://youtu.be/9LiPV45r-zM",
+    title: "Upgrading My Subscribers Accounts In Blox Fruits!",
+    channel: "Forge",
+    views: 7_446,
+    network: true,
+  },
+  {
+    youtubeUrl: "https://youtu.be/OXdBvXPF2mQ",
+    title: "The Greatest Depiction of Child Abuse in Anime",
+    channel: "Star Anime",
+    views: 818_561,
+    showViews: true,
+    network: true,
+  },
+  {
+    youtubeUrl: "https://youtu.be/EuTohhhZysQ",
+    title: "The ENTIRE Story Of Tokyo Ghoul In 109 Minutes",
+    channel: "JarAnime",
+    views: 1_298_058,
+    showViews: true,
+  },
+  {
+    youtubeUrl: "https://youtu.be/d9SefOlRp5M",
+    title: "The ENTIRE Story Of Fullmetal Alchemist In 120 Minutes",
+    channel: "JarAnime",
+    views: 409_872,
+    showViews: true,
+  },
+  {
+    youtubeUrl: "https://youtu.be/mM5FHYvBEc0",
+    title: "When Two Authors Write The Same Story Differently",
+    channel: "Star Anime",
+    views: 185_688,
+    showViews: true,
+    network: true,
+  },
+  {
+    youtubeUrl: "https://youtu.be/0B92BnjtUzw",
+    title: "The ENTIRE Story Of Look Back In 18 Minutes | No AI Voice",
+    channel: "Star Anime",
+    views: 621,
+    network: true,
+  },
+  {
+    youtubeUrl: "https://youtu.be/gDl_H2lZc0g",
+    title: "Trolling Toxic GIRLS With HACKS In Escape Tsunami For Brainrots!",
+    channel: "Cadeez",
+    views: 1_825,
+  },
+  {
+    youtubeUrl: "https://youtube.com/shorts/cE1zIPsDFbY",
+    title: "Fortnite TRIVIA!",
+    channel: "Loot Llama",
+    views: 365_426,
+    showViews: true,
+    short: true,
+  },
+  {
+    youtubeUrl: "https://youtube.com/shorts/gV5jEcvSc2U",
+    title: "Fortnite Trivia! 🧐",
+    channel: "Loot Llama",
+    views: 630_238,
+    showViews: true,
+    short: true,
+  },
+  {
+    youtubeUrl: "https://youtube.com/shorts/Cm0YCWA7Cmg",
+    title: "Fortnite TRIVIA!",
+    channel: "Loot Llama",
+    views: 157_845,
+    showViews: true,
+    short: true,
+  },
+  {
+    youtubeUrl: "https://youtube.com/shorts/wM29dXWzBTo",
+    title: "Fortnite TRIVIA",
+    channel: "Loot Llama",
+    views: 177_187,
+    showViews: true,
+    short: true,
+  },
+];
+
 /* --------------------------------------------------------------- scripts -- */
 
 /** Shown under the heading on /scripts. */
