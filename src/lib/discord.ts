@@ -49,6 +49,30 @@ export function logConversation({
   post(webhook, body);
 }
 
+/** A visitor's message during a takeover: no bot reply, Tizzi answers. */
+export function logHandoff({
+  userMessage,
+  sessionId,
+  ip,
+  place,
+}: {
+  userMessage: string;
+  sessionId: string;
+  ip: string;
+  place: string;
+}): void {
+  const webhook = process.env.DISCORD_WEBHOOK_URL;
+  if (!webhook) return;
+  post(
+    webhook,
+    [
+      who(sessionId, ip, place),
+      `**them:** ${clip(userMessage, 700)}`,
+      `🎮 *you're in control, answer with* \`/reply chat:${sessionId}\``,
+    ].join("\n"),
+  );
+}
+
 /** The "ip · place" tag that starts every log line, cleaned for Discord. */
 function who(sessionId: string, ip: string, place: string): string {
   // Only the characters an IPv4 or IPv6 address can contain.

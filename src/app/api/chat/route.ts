@@ -13,7 +13,8 @@
 
 import { GoogleGenAI, ApiError } from "@google/genai";
 
-import { logConversation } from "@/lib/discord";
+import { logConversation, logHandoff } from "@/lib/discord";
+import { chatTimeoutLeft, isTakenOver } from "@/lib/takeover";
 import { cleanSessionId, clientIp, clientPlace } from "@/lib/visitor";
 
 import {
@@ -64,6 +65,19 @@ function rateLimited(ip: string): boolean {
  * log; paste the ones to ban into the variable and redeploy. A VPN or a switch
  * to mobile data gets round it, so this stops casual trolls, not determined
  * ones. Read per request so a redeploy is the only step. */
+/* Timeouts typed in by hand: IP -> when it ends. Works without the Discord
+ * setup, but needs a push, so /timeout in Discord is the quick way once that
+ * is set up. Old entries do nothing and can be deleted. */
+const TIMEOUTS: Record<string, string> = {
+  "70.53.14.155": "2026-11-30T04:53:21Z",
+};
+
+function manualTimeoutLeft(ip: string): number {
+  const until = TIMEOUTS[ip];
+  if (!until) return 0;
+  return Math.max(0, Math.ceil((Date.parse(until) - Date.now()) / 1000));
+}
+
 function isBlocked(ip: string): boolean {
   const list = process.env.BLOCKED_CHAT_IPS;
   if (!list) return false;
@@ -117,6 +131,17 @@ export async function POST(request: Request) {
   const ip = clientIp(request);
   if (isBlocked(ip)) {
     return textResponse("the chat isn't available right now", 403);
+  }
+
+  /* A timeout: one typed in TIMEOUTS below, or one set from Discord with
+   * /timeout. Says how long is left, so it reads as a timeout rather than the
+   * chat breaking. */
+  const timedOut = Math.max(manualTimeoutLeft(ip), await chatTimeoutLeft(ip));
+  if (timedOut > 0) {
+    return textResponse(
+      `you're banned from the chat for ${timedOut} more second${timedOut === 1 ? "" : "s"}`,
+      403,
+    );
   }
 
   if (rateLimited(ip)) {
