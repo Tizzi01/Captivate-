@@ -104,6 +104,11 @@ export async function chatTimeoutLeft(ip: string): Promise<number> {
 export async function takeReplies(
   session: string,
 ): Promise<{ takeover: boolean; messages: string[] }> {
+  /* One command for the common case, nobody taken over, so an idle poll
+   * costs a single unit of the free monthly allowance. Replies are only ever
+   * queued alongside a takeover, so there is nothing to collect without one. */
+  if (!(await isTakenOver(session))) return { takeover: false, messages: [] };
+
   const result = await redis([
     ["GET", takeoverKey(session)],
     ["LRANGE", inboxKey(session), 0, -1],
