@@ -20,22 +20,33 @@ function clip(text: string, max: number): string {
 /**
  * Post one exchange to the channel. `sessionId` is a short random id from the
  * visitor's browser so a back-and-forth reads as one thread rather than a pile
- * of unrelated lines.
+ * of unrelated lines. `ip` is the sender's address, shown so a troublemaker
+ * can be added to BLOCKED_CHAT_IPS (see src/app/api/chat/route.ts).
  */
 export function logConversation({
   userMessage,
   botReply,
   sessionId,
+  ip,
+  place,
 }: {
   userMessage: string;
   botReply: string;
   sessionId: string;
+  ip: string;
+  /** Rough location from the IP, e.g. "Toronto, ON, CA". May be empty. */
+  place: string;
 }): void {
   const webhook = process.env.DISCORD_WEBHOOK_URL;
   if (!webhook) return;
 
+  // Only the characters an IPv4 or IPv6 address can contain.
+  const safeIp = ip.replace(/[^0-9a-fA-F:.]/g, "") || "unknown";
+  // Letters, spaces and commas only, so a header cannot inject formatting.
+  const safePlace = place.replace(/[^\p{L}\p{N} ,.-]/gu, "").slice(0, 80);
+
   const body = [
-    `\`${sessionId}\``,
+    `\`${sessionId}\` · ip \`${safeIp}\`${safePlace ? ` · ${safePlace}` : ""}`,
     `**them:** ${clip(userMessage, 700)}`,
     `**bot:** ${clip(botReply, 900)}`,
   ].join("\n");

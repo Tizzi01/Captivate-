@@ -58,6 +58,43 @@ function rateLimited(ip: string): boolean {
   return false;
 }
 
+/* Banned addresses, comma separated, from the BLOCKED_CHAT_IPS environment
+ * variable in Vercel. Each IP is shown next to its messages in the Discord
+ * log; paste the ones to ban into the variable and redeploy. A VPN or a switch
+ * to mobile data gets round it, so this stops casual trolls, not determined
+ * ones. Read per request so a redeploy is the only step. */
+function isBlocked(ip: string): boolean {
+  const list = process.env.BLOCKED_CHAT_IPS;
+  if (!list) return false;
+  return list
+    .split(",")
+    .map((entry) => entry.trim())
+    .includes(ip);
+}
+
+/* Rough place, from the geolocation Vercel attaches to every request based on
+ * the IP. City level at best, often just the region or the ISP's city, so it
+ * narrows a troll down rather than finding a person. Empty when running
+ * locally. */
+function clientPlace(request: Request): string {
+  const part = (name: string) => {
+    const value = request.headers.get(name);
+    if (!value) return "";
+    try {
+      return decodeURIComponent(value);
+    } catch {
+      return value;
+    }
+  };
+  return [
+    part("x-vercel-ip-city"),
+    part("x-vercel-ip-country-region"),
+    part("x-vercel-ip-country"),
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
+
 function clientIp(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) return forwarded.split(",")[0]!.trim();
@@ -105,7 +142,12 @@ export async function POST(request: Request) {
     return textResponse("the chat isn't switched on yet", 503);
   }
 
-  if (rateLimited(clientIp(request))) {
+  const ip = clientIp(request);
+  if (isBlocked(ip)) {
+    return textResponse("the chat isn't available right now", 403);
+  }
+
+  if (rateLimited(ip)) {
     return limitResponse(false);
   }
 
@@ -189,6 +231,8 @@ export async function POST(request: Request) {
               userMessage: lastUserMessage,
               botReply: full,
               sessionId: thread,
+              ip,
+              place: clientPlace(request),
             });
           }
         }
