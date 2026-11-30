@@ -40,17 +40,59 @@ export function logConversation({
   const webhook = process.env.DISCORD_WEBHOOK_URL;
   if (!webhook) return;
 
-  // Only the characters an IPv4 or IPv6 address can contain.
-  const safeIp = ip.replace(/[^0-9a-fA-F:.]/g, "") || "unknown";
-  // Letters, spaces and commas only, so a header cannot inject formatting.
-  const safePlace = place.replace(/[^\p{L}\p{N} ,.-]/gu, "").slice(0, 80);
-
   const body = [
-    `\`${sessionId}\` · ip \`${safeIp}\`${safePlace ? ` · ${safePlace}` : ""}`,
+    who(sessionId, ip, place),
     `**them:** ${clip(userMessage, 700)}`,
     `**bot:** ${clip(botReply, 900)}`,
   ].join("\n");
 
+  post(webhook, body);
+}
+
+/** The "ip · place" tag that starts every log line, cleaned for Discord. */
+function who(sessionId: string, ip: string, place: string): string {
+  // Only the characters an IPv4 or IPv6 address can contain.
+  const safeIp = ip.replace(/[^0-9a-fA-F:.]/g, "") || "unknown";
+  // Letters, spaces and commas only, so a header cannot inject formatting.
+  const safePlace = place.replace(/[^\p{L}\p{N} ,.-]/gu, "").slice(0, 80);
+  return `\`${sessionId}\` · ip \`${safeIp}\`${safePlace ? ` · ${safePlace}` : ""}`;
+}
+
+/**
+ * Post a location a visitor chose to share, under the same chat id as their
+ * messages so it lines up with who said what. Only ever sent after they
+ * pressed "Share your location with Tizzi" and allowed the browser's prompt.
+ */
+export function logLocation({
+  sessionId,
+  ip,
+  place,
+  latitude,
+  longitude,
+  accuracy,
+}: {
+  sessionId: string;
+  ip: string;
+  place: string;
+  latitude: number;
+  longitude: number;
+  accuracy: number;
+}): void {
+  const webhook = process.env.DISCORD_WEBHOOK_URL;
+  if (!webhook) return;
+
+  const lat = latitude.toFixed(6);
+  const lon = longitude.toFixed(6);
+  const body = [
+    who(sessionId, ip, place),
+    `**shared location:** ${lat}, ${lon} (within ~${Math.round(accuracy)} m)`,
+    `https://www.google.com/maps?q=${lat},${lon}`,
+  ].join("\n");
+
+  post(webhook, body);
+}
+
+function post(webhook: string, body: string): void {
   // Deliberately not awaited: the visitor's reply must not wait on Discord.
   void fetch(webhook, {
     method: "POST",

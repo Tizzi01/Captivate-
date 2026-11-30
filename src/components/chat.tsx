@@ -1454,6 +1454,65 @@ export function Chat() {
           )}
         </div>
       )}
+      <ShareLocation sessionId={sessionIdRef.current} />
     </div>
+  );
+}
+
+/* An opt-in under the chat. The label says plainly where the location goes,
+ * and the browser asks for permission before handing anything over, so
+ * nobody's location is sent without them choosing to twice. What they share
+ * lands in Discord under their chat id (see /api/location). */
+function ShareLocation({ sessionId }: { sessionId: string }) {
+  const [state, setState] = useState<
+    "idle" | "asking" | "shared" | "declined" | "unsupported"
+  >("idle");
+
+  const share = () => {
+    if (!("geolocation" in navigator)) {
+      setState("unsupported");
+      return;
+    }
+    setState("asking");
+    navigator.geolocation.getCurrentPosition(
+      async ({ coords }) => {
+        try {
+          const response = await fetch("/api/location", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              sessionId,
+              latitude: coords.latitude,
+              longitude: coords.longitude,
+              accuracy: coords.accuracy,
+            }),
+          });
+          setState(response.ok ? "shared" : "declined");
+        } catch {
+          setState("declined");
+        }
+      },
+      () => setState("declined"),
+      { enableHighAccuracy: true, timeout: 20_000, maximumAge: 0 },
+    );
+  };
+
+  const label = {
+    idle: "Share your location with Tizzi",
+    asking: "waiting for your browser...",
+    shared: "location shared with Tizzi",
+    declined: "location not shared",
+    unsupported: "your browser can't share location",
+  }[state];
+
+  return (
+    <button
+      type="button"
+      onClick={share}
+      disabled={state !== "idle" && state !== "declined"}
+      className="absolute -bottom-8 left-0 text-sm text-muted underline underline-offset-4 transition-colors duration-200 hover:text-ink disabled:no-underline disabled:hover:text-muted"
+    >
+      {label}
+    </button>
   );
 }

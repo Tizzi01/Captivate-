@@ -14,6 +14,7 @@
 import { GoogleGenAI, ApiError } from "@google/genai";
 
 import { logConversation } from "@/lib/discord";
+import { cleanSessionId, clientIp, clientPlace } from "@/lib/visitor";
 
 import {
   buildSystemPrompt,
@@ -70,35 +71,6 @@ function isBlocked(ip: string): boolean {
     .split(",")
     .map((entry) => entry.trim())
     .includes(ip);
-}
-
-/* Rough place, from the geolocation Vercel attaches to every request based on
- * the IP. City level at best, often just the region or the ISP's city, so it
- * narrows a troll down rather than finding a person. Empty when running
- * locally. */
-function clientPlace(request: Request): string {
-  const part = (name: string) => {
-    const value = request.headers.get(name);
-    if (!value) return "";
-    try {
-      return decodeURIComponent(value);
-    } catch {
-      return value;
-    }
-  };
-  return [
-    part("x-vercel-ip-city"),
-    part("x-vercel-ip-country-region"),
-    part("x-vercel-ip-country"),
-  ]
-    .filter(Boolean)
-    .join(", ");
-}
-
-function clientIp(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0]!.trim();
-  return request.headers.get("x-real-ip") ?? "unknown";
 }
 
 /* ------------------------------------------------------------- request ---- */
@@ -203,10 +175,7 @@ export async function POST(request: Request) {
     });
 
     const lastUserMessage = trimmed[trimmed.length - 1]!.content;
-    const thread =
-      typeof sessionId === "string" && /^[A-Za-z0-9_-]{1,16}$/.test(sessionId)
-        ? sessionId
-        : "anon";
+    const thread = cleanSessionId(sessionId);
 
     const encoder = new TextEncoder();
     const body = new ReadableStream<Uint8Array>({
