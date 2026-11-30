@@ -233,7 +233,7 @@ export const bio: Paragraph[] = [
  *  these can carry reveals, spoilers and galleries too. */
 export const otherStuff: Paragraph[] = [
   [
-    { kind: "text", value: "I finished top 30 in a " },
+    { kind: "text", value: "Finished top 30 in a " },
     {
       kind: "reveal",
       value: "game jam",
