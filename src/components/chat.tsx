@@ -321,6 +321,13 @@ const Composer = memo(function Composer({
  * few seconds is normally enough. */
 const MINUTE_LIMIT_RETRY_MS = 4000;
 
+/* How often the chat checks for Tizzi's own replies (see the inbox poll in
+ * Chat): fast while someone is waiting on him, slow otherwise, and only for
+ * this long after the visitor last said something. */
+const INBOX_FAST_MS = 2500;
+const INBOX_SLOW_MS = 10_000;
+const LISTEN_FOR_MS = 10 * 60_000;
+
 const MAX_BUBBLES = 3;
 /** Anything shorter than this isn't really its own message. */
 const MIN_BUBBLE_CHARS = 18;
@@ -1016,6 +1023,11 @@ export function Chat() {
   /** Read inside the stable send callback so it never needs to be rebuilt. */
   const exhaustedRef = useRef(exhausted);
   exhaustedRef.current = exhausted;
+  /** True while the chat is taken over and the visitor is waiting on Tizzi. */
+  const awaitingHumanRef = useRef(false);
+  /** When the visitor last sent something; 0 until they have. Drives the
+   *  inbox poll for Tizzi's own replies. */
+  const [listening, setListening] = useState(0);
 
   const commit = useCallback((next: Message[]) => {
     writeHistory(next);
@@ -1166,6 +1178,8 @@ export function Chat() {
       const next: Message[] = [...historySnapshot(), { role: "user", content }];
       commit(next);
       setPending(true);
+      awaitingHumanRef.current = false;
+      setListening(Date.now());
 
       /* Typing into the box is as deliberate as clicking into it, so the
        * page travels for this too. The panel opening carries it now, so this
@@ -1199,6 +1213,14 @@ export function Chat() {
           );
           if (controller.signal.aborted) return;
           response = await ask();
+        }
+
+        /* Taken over from Discord: no reply comes back here. The dots stay
+         * up and the inbox poll below delivers Tizzi's answer. */
+        if (response.headers.get("X-Chat-Takeover") === "1") {
+          awaitingHumanRef.current = true;
+          setListening(Date.now());
+          return;
         }
 
         if (!response.ok || !response.body) {
@@ -1242,12 +1264,82 @@ export function Chat() {
           return;
         setNotice("couldn't reach the server");
       } finally {
-        // Only the newest request may clear the spinner.
-        if (abortRef.current === controller) setPending(false);
+        /* Only the newest request may clear the spinner, and not while the
+         * visitor is waiting on Tizzi himself. */
+        if (abortRef.current === controller && !awaitingHumanRef.current) {
+          setPending(false);
+        }
       }
     },
     [commit, flushPlayout, playOut],
   );
+
+  /* Tizzi's own replies, sent from Discord with /reply (see
+   * src/lib/takeover.ts). Once a visitor has said something, their chat asks
+   * the inbox for anything waiting: quickly while they are waiting on him,
+   * slowly otherwise so he can also speak first, and not at all once they
+   * have been quiet for a while or the tab is hidden. */
+  useEffect(() => {
+    if (!listening) return;
+    let stopped = false;
+    let timer = 0;
+
+    const tick = async () => {
+      if (stopped) return;
+      if (Date.now() - listening > LISTEN_FOR_MS) {
+        if (awaitingHumanRef.current) {
+          awaitingHumanRef.current = false;
+          setPending(false);
+        }
+        return;
+      }
+
+      if (!document.hidden) {
+        try {
+          const response = await fetch(
+            `/api/chat/inbox?session=${encodeURIComponent(sessionIdRef.current)}`,
+            { cache: "no-store" },
+          );
+          const data = (await response.json()) as {
+            takeover: boolean;
+            messages: string[];
+          };
+          if (stopped) return;
+
+          if (data.messages.length > 0) {
+            awaitingHumanRef.current = false;
+            flushPlayout();
+            abortRef.current?.abort();
+            const controller = new AbortController();
+            abortRef.current = controller;
+            await playOut(data.messages, controller);
+            if (abortRef.current === controller) setPending(false);
+          } else if (awaitingHumanRef.current) {
+            // Handed back to the bot without an answer: stop the dots.
+            if (!data.takeover) {
+              awaitingHumanRef.current = false;
+              setPending(false);
+            } else {
+              setPending(true);
+            }
+          }
+        } catch {
+          /* offline for a moment: try again next tick */
+        }
+      }
+
+      timer = window.setTimeout(
+        tick,
+        awaitingHumanRef.current ? INBOX_FAST_MS : INBOX_SLOW_MS,
+      );
+    };
+
+    timer = window.setTimeout(tick, INBOX_FAST_MS);
+    return () => {
+      stopped = true;
+      window.clearTimeout(timer);
+    };
+  }, [listening, flushPlayout, playOut]);
 
   /* The opening exchange is scripted, not generated. It reads the same every
    * time regardless, this guarantees the exact wording, and it means someone
