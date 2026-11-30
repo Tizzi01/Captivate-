@@ -121,8 +121,22 @@ export function verifyToken(
   return Number.isFinite(expiry) && expiry > Date.now();
 }
 
+/* TEMPORARY: /scripts and /crantwiz open to everyone, no password, until this
+ * moment (end of Dec 6, Toronto time). After it the password comes back by
+ * itself, nothing to remember. To lock early, set it to null. To open again
+ * later, set a new date. */
+const OPEN_TO_EVERYONE_UNTIL: string | null = "2026-12-06T23:59:59-05:00";
+
+function openToEveryone(): boolean {
+  return (
+    OPEN_TO_EVERYONE_UNTIL !== null &&
+    Date.now() < Date.parse(OPEN_TO_EVERYONE_UNTIL)
+  );
+}
+
 /** The one question every protected page asks. */
 export async function isUnlocked(scope: UnlockScope): Promise<boolean> {
+  if (openToEveryone()) return true;
   const store = await cookies();
   return verifyToken(scope, store.get(unlockCookie(scope))?.value);
 }
