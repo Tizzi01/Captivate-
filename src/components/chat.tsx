@@ -1499,10 +1499,10 @@ function ShareLocation({ sessionId }: { sessionId: string }) {
 
   const label = {
     idle: "DON'T CLICK THIS",
-    asking: "waiting for your browser...",
-    shared: "location shared with Tizzi",
-    declined: "location not shared",
-    unsupported: "your browser can't share location",
+    asking: "click allow this time",
+    shared: "",
+    declined: "",
+    unsupported: "",
   }[state];
 
   return (
