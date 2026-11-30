@@ -196,15 +196,24 @@ export const bio: Paragraph[] = [
   [
     {
       kind: "text",
-      value: "Currently trying my hand at mobile and web ",
+      value: "Currently trying my hand at ",
     },
+    /* The mobile game. */
     {
       kind: "link",
-      value: "app development",
+      value: "mobile",
+      href: "https://scraplinegame.pages.dev/",
+      newTab: true,
+    },
+    { kind: "text", value: " and " },
+    /* The web app. */
+    {
+      kind: "link",
+      value: "web app",
       href: "https://swivofpv.pages.dev/",
       newTab: true,
     },
-    { kind: "text", value: "." },
+    { kind: "text", value: " development." },
   ],
   [
     {
