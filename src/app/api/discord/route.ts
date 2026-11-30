@@ -35,8 +35,13 @@ const OWNER_ID =
 /** The fixed prefix that turns a raw 32-byte Ed25519 key into one Node reads. */
 const ED25519_SPKI_PREFIX = Buffer.from("302a300506032b6570032100", "hex");
 
+/* The "Tizzi Chat" app's public key. Public by design, so it lives in the code;
+ * DISCORD_PUBLIC_KEY overrides it if the app is ever replaced. */
+const PUBLIC_KEY =
+  "51289c03fa73bd66fd589e20241109d4bb6220ab922684e34fa5d3365ebcf2da";
+
 function signatureValid(body: string, signature: string, timestamp: string): boolean {
-  const hex = process.env.DISCORD_PUBLIC_KEY;
+  const hex = process.env.DISCORD_PUBLIC_KEY || PUBLIC_KEY;
   if (!hex || !signature || !timestamp) return false;
   try {
     const key = createPublicKey({
