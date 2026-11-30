@@ -69,7 +69,7 @@ function rateLimited(ip: string): boolean {
  * setup, but needs a push, so /timeout in Discord is the quick way once that
  * is set up. Old entries do nothing and can be deleted. */
 const TIMEOUTS: Record<string, string> = {
-  "70.53.14.155": "2026-11-30T04:53:21Z",
+  "70.53.14.155": "2026-11-30T04:59:50Z",
 };
 
 function manualTimeoutLeft(ip: string): number {
@@ -176,6 +176,25 @@ export async function POST(request: Request) {
     return textResponse("bad request", 400);
   }
 
+  const lastUserMessage = trimmed[trimmed.length - 1]!.content;
+  const thread = cleanSessionId(sessionId);
+
+  /* Taken over from Discord: Gemini stays out of it. The message goes to the
+   * channel for Tizzi to answer with /reply, and the visitor's chat waits for
+   * that through /api/chat/inbox. */
+  if (thread !== "anon" && (await isTakenOver(thread))) {
+    logHandoff({
+      userMessage: lastUserMessage,
+      sessionId: thread,
+      ip,
+      place: clientPlace(request),
+    });
+    return new Response(null, {
+      status: 202,
+      headers: { "X-Chat-Takeover": "1", "Cache-Control": "no-store" },
+    });
+  }
+
   // Gemini calls the assistant side "model", not "assistant".
   const contents = trimmed.map((m) => ({
     role: m.role === "assistant" ? "model" : "user",
@@ -199,8 +218,6 @@ export async function POST(request: Request) {
       },
     });
 
-    const lastUserMessage = trimmed[trimmed.length - 1]!.content;
-    const thread = cleanSessionId(sessionId);
 
     const encoder = new TextEncoder();
     const body = new ReadableStream<Uint8Array>({
