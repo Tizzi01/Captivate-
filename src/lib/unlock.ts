@@ -136,7 +136,10 @@ function openToEveryone(): boolean {
 
 /** The one question every protected page asks. */
 export async function isUnlocked(scope: UnlockScope): Promise<boolean> {
-  if (openToEveryone()) return true;
+  /* Cookies are read even while everything is open. Reading them is what keeps
+   * these pages rendered per request; skip it and Next.js is free to build the
+   * page once, unlocked, and keep serving that copy after the date passes. */
   const store = await cookies();
+  if (openToEveryone()) return true;
   return verifyToken(scope, store.get(unlockCookie(scope))?.value);
 }
