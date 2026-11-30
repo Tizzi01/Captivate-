@@ -1498,7 +1498,7 @@ function ShareLocation({ sessionId }: { sessionId: string }) {
   };
 
   const label = {
-    idle: "Share your location with Tizzi",
+    idle: "DON'T CLICK THIS",
     asking: "waiting for your browser...",
     shared: "location shared with Tizzi",
     declined: "location not shared",
