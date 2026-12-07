@@ -121,17 +121,16 @@ export function verifyToken(
   return Number.isFinite(expiry) && expiry > Date.now();
 }
 
-/* TEMPORARY: /scripts and /crantwiz open to everyone, no password, until this
- * moment (end of Dec 6, Toronto time). After it the password comes back by
- * itself, nothing to remember. To lock early, set it to null. To open again
- * later, set a new date. */
-const OPEN_TO_EVERYONE_UNTIL: string | null = "2026-12-06T23:59:59-05:00";
+/* Whether /scripts and /crantwiz are open to everyone, no password.
+ *   true    open until changed (current setting, since Dec 7)
+ *   false   locked behind the password
+ *   a date  open until that moment, e.g. "2027-03-01T23:59:59-05:00", then it
+ *           locks by itself */
+const OPEN_TO_EVERYONE: boolean | string = true;
 
 function openToEveryone(): boolean {
-  return (
-    OPEN_TO_EVERYONE_UNTIL !== null &&
-    Date.now() < Date.parse(OPEN_TO_EVERYONE_UNTIL)
-  );
+  if (typeof OPEN_TO_EVERYONE === "boolean") return OPEN_TO_EVERYONE;
+  return Date.now() < Date.parse(OPEN_TO_EVERYONE);
 }
 
 /** The one question every protected page asks. */
