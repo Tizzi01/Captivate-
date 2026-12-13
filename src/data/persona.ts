@@ -789,10 +789,7 @@ export const CHAT_AUTO_MESSAGE = "Hi";
 export const CHAT_AUTO_REPLY = ["wsp", "who is this?"];
 
 /** Optional starter chips. Set to [] to hide them. */
-export const CHAT_SUGGESTIONS = [
-  "what's your fav anime?",
-  'how do you feel about "AI art"?',
-];
+export const CHAT_SUGGESTIONS = ["what's your fav anime?"];
 
 /* -------------------------------------------------------------- limits ---- */
 
