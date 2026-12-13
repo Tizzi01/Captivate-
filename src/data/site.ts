@@ -11,6 +11,11 @@
 /** Change this one line to rebrand: "Crantwiz Media", "Crantwiz Network"... */
 export const BRAND = "Crantwiz";
 
+/** Revealed when the Crantwiz heading is hovered, same as the homepage
+ *  heading. Leading space because it continues the heading on the same line. */
+export const BRAND_ASIDE =
+  " pulled this name out of thin air cause I thought it sounded cool";
+
 /** Typeface for the whole site. Flip this one word to compare.
  *  Add another option by adding an `html.font-NAME` block in globals.css. */
 export const FONT: "lexend" | "arial" = "lexend";
@@ -178,19 +183,20 @@ export const bio: Paragraph[] = [
   [
     /* Toronto taken out on purpose. To put it back, the original line was:
          "Go by Tizzi online. I'm 17, living in Toronto. Running " */
+    /* Was: "I'm 17, running [Crantwiz], a small network of YouTube channels."
+       "own channels" is the link into /crantwiz now. Since the Network
+       section came off the homepage this is the only way in from here. */
     {
       kind: "text",
-      value: "Go by Tizzi online. I'm 17, running ",
+      value: "Go by Tizzi online. I'm 17, working on some of my ",
     },
-    /* Crantwiz stays a link. Since the Network section came off the homepage
-       this is the only way into /network from here. */
     {
       kind: "link",
-      value: "Crantwiz",
+      value: "own channels",
       href: CRANTWIZ_URL,
       newTab: true,
     },
-    { kind: "text", value: ", a small network of YouTube channels." },
+    { kind: "text", value: "." },
   ],
   /* The app line, linked to the landing page of the thing being built. */
   [

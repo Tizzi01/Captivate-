@@ -3,7 +3,14 @@ import type { Metadata } from "next";
 import { ChannelCard } from "@/components/channel-card";
 import { FadeIn } from "@/components/fade-in";
 import { BackLink } from "@/components/back-link";
-import { BRAND, NETWORK_NOTE, orderedChannels, person } from "@/data/site";
+import { HoverAside } from "@/components/hover-aside";
+import {
+  BRAND,
+  BRAND_ASIDE,
+  NETWORK_NOTE,
+  orderedChannels,
+  person,
+} from "@/data/site";
 import { compact } from "@/lib/format";
 import { isUnlocked } from "@/lib/unlock";
 import { getChannelStats } from "@/lib/youtube";
@@ -74,7 +81,9 @@ export default async function NetworkPage() {
     <main className="mx-auto w-full max-w-[var(--measure)] px-6 pb-24 pt-20 sm:pt-28">
       <header>
         <FadeIn y={8}>
-          <h1 className="text-ink">{BRAND}</h1>
+          <h1 className="text-ink">
+            <HoverAside label={BRAND} lead={BRAND_ASIDE} />
+          </h1>
         </FadeIn>
 
         <FadeIn delay={0.1}>
