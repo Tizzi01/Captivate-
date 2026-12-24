@@ -225,8 +225,15 @@ export const bio: Paragraph[] = [
     {
       kind: "text",
       value:
-        "Started out as a video editor and now obsessed with all things YouTube.",
+        "Started out as a video editor and now obsessed with all things YouTube. Also on the hiring side of things at ",
     },
+    {
+      kind: "link",
+      value: "Everygen AI",
+      href: "https://everygen.ai/",
+      newTab: true,
+    },
+    { kind: "text", value: "." },
   ],
   [
     { kind: "text", value: "Outside of YouTube, I sometimes do " },
