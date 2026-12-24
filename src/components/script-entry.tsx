@@ -90,28 +90,30 @@ export function ScriptEntry({ script }: { script: Script }) {
         {script.note && <p className="text-sm text-muted">({script.note})</p>}
       </div>
 
-      <a
-        href={script.docUrl}
-        target="_blank"
-        rel="noreferrer noopener"
-        onPointerEnter={() => play("hover")}
-        onClick={() => play("click")}
-        className="group inline-flex items-center gap-1.5 text-ink transition-colors duration-200 hover:text-accent"
-      >
-        Script
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="size-3.5 transition-transform duration-300 ease-out group-hover:translate-x-0.5"
-          aria-hidden="true"
+      {script.docUrl && (
+        <a
+          href={script.docUrl}
+          target="_blank"
+          rel="noreferrer noopener"
+          onPointerEnter={() => play("hover")}
+          onClick={() => play("click")}
+          className="group inline-flex items-center gap-1.5 text-ink transition-colors duration-200 hover:text-accent"
         >
-          <path d="M5 12h14M13 6l6 6-6 6" />
-        </svg>
-      </a>
+          Script
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="size-3.5 transition-transform duration-300 ease-out group-hover:translate-x-0.5"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </a>
+      )}
     </article>
   );
 }

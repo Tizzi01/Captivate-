@@ -151,8 +151,8 @@ export type Script = {
   note?: string;
   /** Written out as you want it displayed, e.g. "380K+". */
   views: string;
-  /** The Google Doc for the script itself. */
-  docUrl: string;
+  /** The Google Doc for the script itself. Leave out to hide the link. */
+  docUrl?: string;
 };
 
 /* ------------------------------------------------------------------ site -- */
@@ -639,6 +639,12 @@ export const scripts: Script[] = [
     note: "scripted the first half",
     docUrl:
       "https://docs.google.com/document/d/14ifkEmnqCZVVhKBKJGE9QLPALFreTdAPrJg2T3un3NU/edit?usp=sharing",
+  },
+  {
+    slug: "two-authors-same-story",
+    title: "When Two Authors Write The Same Story Differently",
+    youtubeUrl: "https://youtu.be/mM5FHYvBEc0",
+    views: "185K+",
   },
   {
     slug: "blox-fruits-money-glitches",
