@@ -645,6 +645,8 @@ export const scripts: Script[] = [
     title: "When Two Authors Write The Same Story Differently",
     youtubeUrl: "https://youtu.be/mM5FHYvBEc0",
     views: "185K+",
+    docUrl:
+      "https://docs.google.com/document/d/1cgBynF90vbcYqeaZ2t_YSkLUpSb-JO2aNJSW2xyBFRw/edit?usp=sharing",
   },
   {
     slug: "blox-fruits-money-glitches",
