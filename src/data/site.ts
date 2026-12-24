@@ -225,7 +225,7 @@ export const bio: Paragraph[] = [
     {
       kind: "text",
       value:
-        "Started out as a video editor and now obsessed with all things YouTube. Also heading into my senior year of high school.",
+        "Started out as a video editor and now obsessed with all things YouTube.",
     },
   ],
   [
