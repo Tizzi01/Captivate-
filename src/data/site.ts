@@ -635,7 +635,7 @@ export const scripts: Script[] = [
     slug: "child-abuse-anime",
     title: "The Greatest Depiction of Child Abuse in Anime",
     youtubeUrl: "https://youtu.be/OXdBvXPF2mQ",
-    views: "380K+",
+    views: "870K+",
     note: "scripted the first half",
     docUrl:
       "https://docs.google.com/document/d/14ifkEmnqCZVVhKBKJGE9QLPALFreTdAPrJg2T3un3NU/edit?usp=sharing",
