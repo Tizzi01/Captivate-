@@ -18,8 +18,8 @@ import {
   type EditedVideo,
   type EditingClient,
 } from "@/data/site";
-import { exact } from "@/lib/format";
-import { getSubscriberCounts, getVideoViews } from "@/lib/youtube";
+import { exact, floorCompact } from "@/lib/format";
+import { getPortfolioViews, getSubscriberCounts } from "@/lib/youtube";
 import { youtubeId } from "@/lib/youtube-id";
 import { isUnlocked } from "@/lib/unlock";
 
@@ -36,27 +36,18 @@ export const metadata: Metadata = {
   description: `Videos ${person.name} has edited.`,
 };
 
-/* Rebuilt with fresh counts on the same interval as the channel stats. */
-export const revalidate = 300;
-
-/** 1298058 -> "1.2M", 818561 -> "818K". Always rounded DOWN: these are shown
- *  as "1.2M+ views", and rounding up would claim views that do not exist. */
-function floorCompact(n: number): string {
-  if (n < 1000) return String(n);
-  if (n < 1_000_000) return `${Math.floor(n / 1000)}K`;
-  return `${(Math.floor(n / 100_000) / 10).toString()}M`;
-}
-
 export default async function EditingPage() {
-  const showNetwork = EDITING_SHOWS_NETWORK || (await isUnlocked("network"));
+  /* Asked first, even while the network is shown to everyone. It reads the
+   * visitor's cookies, which keeps this page rendered per visit; built ahead of
+   * time it would show whatever the counts were when someone last came by. */
+  const unlocked = await isUnlocked("network");
+  const showNetwork = EDITING_SHOWS_NETWORK || unlocked;
   const clients = editingClients.filter((c) => showNetwork || !c.network);
   const videos = editedVideos.filter((v) => showNetwork || !v.network);
   const hidden = editedVideos.length - videos.length;
 
   const [views, subscribers] = await Promise.all([
-    getVideoViews(
-      videos.map((v) => youtubeId(v.youtubeUrl)).filter((id) => id !== null),
-    ),
+    getPortfolioViews(),
     getSubscriberCounts(
       clients.map((c) => c.channelId).filter((id) => id !== undefined),
     ),

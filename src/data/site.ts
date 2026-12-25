@@ -141,7 +141,7 @@ export type OutboundLink = {
 };
 
 /** One entry on the /scripts page. Adding another is adding one object here.
- *  View counts are typed in by hand, so update them when you feel like it. */
+ *  View counts are live from YouTube; the typed one is only the fallback. */
 export type Script = {
   slug: string;
   title: string;
@@ -548,7 +548,7 @@ export const editedVideos: EditedVideo[] = [
     youtubeUrl: "https://youtu.be/OXdBvXPF2mQ",
     title: "The Greatest Depiction of Child Abuse in Anime",
     channel: "Star Anime",
-    views: 818_561,
+    views: 872_510,
     showViews: true,
     network: true,
   },
@@ -570,7 +570,7 @@ export const editedVideos: EditedVideo[] = [
     youtubeUrl: "https://youtu.be/mM5FHYvBEc0",
     title: "When Two Authors Write The Same Story Differently",
     channel: "Star Anime",
-    views: 185_688,
+    views: 186_802,
     showViews: true,
     network: true,
   },
@@ -636,13 +636,13 @@ export const SCRIPTS_INVOLVEMENT =
 
 /** Add an entry by adding an object. Nothing else needs touching.
  *
- *  View counts are typed by hand on purpose: nothing here calls YouTube. */
+ *  `views` is what shows if YouTube cannot be reached; otherwise it is live. */
 export const scripts: Script[] = [
   {
     slug: "child-abuse-anime",
     title: "The Greatest Depiction of Child Abuse in Anime",
     youtubeUrl: "https://youtu.be/OXdBvXPF2mQ",
-    views: "870K+",
+    views: "872K+",
     note: "scripted the first half",
     docUrl:
       "https://docs.google.com/document/d/14ifkEmnqCZVVhKBKJGE9QLPALFreTdAPrJg2T3un3NU/edit?usp=sharing",
@@ -651,7 +651,7 @@ export const scripts: Script[] = [
     slug: "two-authors-same-story",
     title: "When Two Authors Write The Same Story Differently",
     youtubeUrl: "https://youtu.be/mM5FHYvBEc0",
-    views: "185K+",
+    views: "186K+",
     docUrl:
       "https://docs.google.com/document/d/1cgBynF90vbcYqeaZ2t_YSkLUpSb-JO2aNJSW2xyBFRw/edit?usp=sharing",
   },

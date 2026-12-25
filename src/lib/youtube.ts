@@ -15,9 +15,12 @@
 
 import {
   STATS_REVALIDATE_SECONDS,
+  editedVideos,
+  scripts,
   type Channel,
   type Stats,
 } from "@/data/site";
+import { youtubeId } from "@/lib/youtube-id";
 
 /** Where a card's numbers came from — the UI is honest about this. */
 export type StatsSource = "live" | "fallback" | "unavailable";
@@ -53,6 +56,10 @@ type ApiItem = {
 const ENDPOINT = "https://www.googleapis.com/youtube/v3/channels";
 const PLAYLIST_ITEMS = "https://www.googleapis.com/youtube/v3/playlistItems";
 const VIDEOS = "https://www.googleapis.com/youtube/v3/videos";
+
+/** How long /editing and /scripts wait on YouTube before showing the recorded
+ *  figures instead. A slow API must never hold the page up. */
+const YOUTUBE_TIMEOUT_MS = 4000;
 
 /** Most uploads worth adding up before giving in. Five pages, and a bound on
  *  what a stale channel can cost per refresh. */
@@ -293,6 +300,7 @@ export async function getVideoViews(
 
     const response = await fetch(url, {
       next: { revalidate: STATS_REVALIDATE_SECONDS },
+      signal: AbortSignal.timeout(YOUTUBE_TIMEOUT_MS),
     });
     if (!response.ok) return counts;
 
@@ -307,6 +315,16 @@ export async function getVideoViews(
     /* Recorded figures it is. */
   }
   return counts;
+}
+
+/** Live view counts for every video on /editing and /scripts, in ONE request.
+ *  Both pages use this rather than asking for their own list, so they share a
+ *  cached answer and a video on both can never show two different numbers. */
+export function getPortfolioViews(): Promise<Map<string, number>> {
+  const ids = [...editedVideos, ...scripts]
+    .map((video) => youtubeId(video.youtubeUrl))
+    .filter((id) => id !== null);
+  return getVideoViews([...new Set(ids)]);
 }
 
 /** Live subscriber counts for up to 50 channels, keyed by channel id. Hidden
@@ -326,6 +344,7 @@ export async function getSubscriberCounts(
 
     const response = await fetch(url, {
       next: { revalidate: STATS_REVALIDATE_SECONDS },
+      signal: AbortSignal.timeout(YOUTUBE_TIMEOUT_MS),
     });
     if (!response.ok) return counts;
 

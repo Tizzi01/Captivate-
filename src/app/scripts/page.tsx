@@ -12,7 +12,10 @@ import {
   person,
   scripts,
 } from "@/data/site";
+import { floorCompact } from "@/lib/format";
 import { isUnlocked } from "@/lib/unlock";
+import { getPortfolioViews } from "@/lib/youtube";
+import { youtubeId } from "@/lib/youtube-id";
 
 /* Same column, type and spacing as the homepage. Text first, one video per
  * entry, nothing that looks like a portfolio grid.
@@ -30,6 +33,14 @@ export const metadata: Metadata = {
 
 export default async function ScriptsPage() {
   const unlocked = await isUnlocked("scripts");
+
+  /* The live count, from the same answer /editing uses. The figure typed in
+   * site.ts only shows if YouTube cannot be reached. */
+  const views = unlocked ? await getPortfolioViews() : new Map<string, number>();
+  const withLiveViews = scripts.map((script) => {
+    const live = views.get(youtubeId(script.youtubeUrl) ?? "");
+    return live ? { ...script, views: `${floorCompact(live)}+` } : script;
+  });
 
   return (
     <main className="mx-auto w-full max-w-[var(--measure)] px-6 pb-24 pt-20 sm:pt-28">
@@ -83,7 +94,7 @@ export default async function ScriptsPage() {
             </FadeIn>
           ) : (
             <div className="space-y-12">
-              {scripts.map((script, index) => (
+              {withLiveViews.map((script, index) => (
                 <FadeIn key={script.slug} delay={0.28 + index * 0.08}>
                   <ScriptEntry script={script} />
                 </FadeIn>
