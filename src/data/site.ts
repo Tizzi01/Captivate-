@@ -680,6 +680,7 @@ export const channels: Channel[] = [
     channelId: "UCW-RsP9NXc_4pWZqucRnPAA",
     /* No days to monetize badge here on purpose. It was 80: first upload
        Dec 30, 2025, accepted into YPP Mar 20, 2026. */
+    highlight: "2nd video is at 870K+ views",
     note: "The flagship channel and the fastest growing one in the network. I do everything on it myself apart from the scripts and the voiceover (though I still review every script closely)",
     credit: {
       name: "Alserex",
