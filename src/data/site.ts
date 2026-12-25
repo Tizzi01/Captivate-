@@ -678,6 +678,8 @@ export const channels: Channel[] = [
     slug: "staranime",
     name: "Star Anime",
     channelId: "UCW-RsP9NXc_4pWZqucRnPAA",
+    /* First upload Dec 30, 2025. Accepted into YPP Mar 20, 2026. */
+    highlight: "80 days to monetize",
     note: "The flagship channel and the fastest growing one in the network. I do everything on it myself apart from the scripts and the voiceover (though I still review every script closely)",
     credit: {
       name: "Alserex",
@@ -691,6 +693,8 @@ export const channels: Channel[] = [
     slug: "also-ran",
     name: "Forge",
     channelId: "UCru3lHd7hvDsOePEIKeK9Vw",
+    /* First upload Jun 23, 2025. Accepted into YPP Jul 12, 2025. */
+    highlight: "19 days to monetize",
     note: "I don't really post on this one anymore, but it gave me my first taste of success with long form YouTube.",
     credit: {
       name: "SednaFlyz",
