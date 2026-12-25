@@ -678,8 +678,8 @@ export const channels: Channel[] = [
     slug: "staranime",
     name: "Star Anime",
     channelId: "UCW-RsP9NXc_4pWZqucRnPAA",
-    /* First upload Dec 30, 2025. Accepted into YPP Mar 20, 2026. */
-    highlight: "80 days to monetize",
+    /* No days to monetize badge here on purpose. It was 80: first upload
+       Dec 30, 2025, accepted into YPP Mar 20, 2026. */
     note: "The flagship channel and the fastest growing one in the network. I do everything on it myself apart from the scripts and the voiceover (though I still review every script closely)",
     credit: {
       name: "Alserex",

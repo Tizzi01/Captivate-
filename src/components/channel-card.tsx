@@ -219,11 +219,7 @@ export function ChannelCard({
           )}
 
           {channel.highlight && (
-            <p className="mt-4 inline-flex w-fit items-center gap-2 rounded-full border border-line px-2.5 py-0.5 text-xs text-muted">
-              <span
-                className="size-1 rounded-full bg-accent"
-                aria-hidden="true"
-              />
+            <p className="mt-4 w-fit rounded-full border border-line px-2.5 py-0.5 text-xs text-muted">
               {channel.highlight}
             </p>
           )}
