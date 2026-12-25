@@ -229,11 +229,11 @@ export const bio: Paragraph[] = [
     },
     {
       kind: "link",
-      value: "Everygen",
+      value: "Everygen's",
       href: "https://everygen.ai/",
       newTab: true,
     },
-    { kind: "text", value: "'s hiring team (scouting talent)." },
+    { kind: "text", value: " hiring team (scouting talent)." },
   ],
   [
     { kind: "text", value: "Outside of YouTube, I sometimes do " },
