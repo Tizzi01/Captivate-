@@ -229,7 +229,7 @@ export const bio: Paragraph[] = [
     },
     {
       kind: "link",
-      value: "Everygen AI",
+      value: "Everygen",
       href: "https://everygen.ai/",
       newTab: true,
     },
