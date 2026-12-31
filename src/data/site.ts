@@ -198,28 +198,18 @@ export const bio: Paragraph[] = [
     },
     { kind: "text", value: "." },
   ],
-  /* The app line, linked to the landing page of the thing being built. */
+  /* What is being built right now. Was: "Currently trying my hand at [mobile]
+     and [web app] development.", linked to https://scraplinegame.pages.dev/
+     and https://swivofpv.pages.dev/ */
   [
-    {
-      kind: "text",
-      value: "Currently trying my hand at ",
-    },
-    /* The mobile game. */
+    { kind: "text", value: "Currently building " },
     {
       kind: "link",
-      value: "mobile",
-      href: "https://scraplinegame.pages.dev/",
+      value: "Zinklet",
+      href: "https://zinklet.cards/",
       newTab: true,
     },
-    { kind: "text", value: " and " },
-    /* The web app. */
-    {
-      kind: "link",
-      value: "web app",
-      href: "https://swivofpv.pages.dev/",
-      newTab: true,
-    },
-    { kind: "text", value: " development." },
+    { kind: "text", value: "." },
   ],
   [
     {
